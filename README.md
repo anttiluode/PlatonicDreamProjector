@@ -153,6 +153,21 @@ coming from somewhere other than the rotation.
     garden. Transition frames (2, 4) are still striped texture. This matches
     the numbers: ridge has the higher cosine with SDXL's own directions.
 
+- **Things vs stuff (hand-made paths, ridge, seed 7).**
+  - `dog,horse,goat,eagle`: every frame is one animal, photographic, including
+    all midpoints. No stripes anywhere. Identity *flips* between the 1/3 and 2/3
+    frames (dog -> horse, horse -> goat, goat -> eagle), while colour and setting
+    carry over continuously: the cream dog becomes a palomino horse and a white
+    goat, and the fence and paddock persist.
+  - `dog,sand,snow,honey`: no objects after the dog, but no broken stripes
+    either. Sand fills the frame as ripples, snow becomes slopes and snowfall,
+    honey becomes a honeycomb grid.
+  - Reading: what SDXL draws follows the size of one unit of the concept against
+    the frame - a frame-sized unit (animal) gives one object, a sub-pixel unit
+    (sand, snow) a smooth field, a few-percent unit (bean, cup, honeycomb cell)
+    many repeats. The broken stripes appeared only when blending concepts of very
+    different unit size (dog <-> coffee, coffee <-> beetle).
+
 ## If dream.py drops back to the prompt while loading
 
 A silent exit during "Loading pipeline components" is a native crash or
