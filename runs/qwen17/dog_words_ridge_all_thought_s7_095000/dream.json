@@ -1,0 +1,115 @@
+{
+  "args": {
+    "run": "runs/qwen17",
+    "start": "dog",
+    "path": null,
+    "steps": 10,
+    "fatigue": "thought",
+    "goal": null,
+    "beta": 0.0,
+    "walk_seed": 0,
+    "mode": "words",
+    "inbetween": 3,
+    "map": "ridge",
+    "alpha": null,
+    "seed": 7,
+    "size": 768,
+    "nsteps": 25,
+    "guidance": 5.0,
+    "fps": 4.0,
+    "offload": false,
+    "out": null,
+    "dry": false,
+    "max_frames": 8,
+    "blocks": "all"
+  },
+  "alpha": 1.5,
+  "prompt": "a photo of a dog",
+  "path": [
+    "dog",
+    "coffee",
+    "beetle",
+    "goat",
+    "horse",
+    "museum",
+    "soldier",
+    "doll",
+    "baby",
+    "drum",
+    "dancer"
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "a": "dog",
+      "b": "coffee",
+      "s": 0.0,
+      "ramp": 0.0,
+      "nearest": "dog",
+      "nearest_cos": 0.9999999999994857
+    },
+    {
+      "frame": 1,
+      "a": "dog",
+      "b": "coffee",
+      "s": 0.3333333333333333,
+      "ramp": 0.3170112113795736,
+      "nearest": "dog",
+      "nearest_cos": 0.9074256705028714
+    },
+    {
+      "frame": 2,
+      "a": "dog",
+      "b": "coffee",
+      "s": 0.6666666666666666,
+      "ramp": 0.6340224227591472,
+      "nearest": "coffee",
+      "nearest_cos": 0.8855814962406829
+    },
+    {
+      "frame": 3,
+      "a": "coffee",
+      "b": "beetle",
+      "s": 0.0,
+      "ramp": 0.9510336341387208,
+      "nearest": "coffee",
+      "nearest_cos": 0.9999999999994522
+    },
+    {
+      "frame": 4,
+      "a": "coffee",
+      "b": "beetle",
+      "s": 0.3333333333333333,
+      "ramp": 0.8488734042711858,
+      "nearest": "coffee",
+      "nearest_cos": 0.8906380700089406
+    },
+    {
+      "frame": 5,
+      "a": "coffee",
+      "b": "beetle",
+      "s": 0.6666666666666666,
+      "ramp": 0.8572944404240741,
+      "nearest": "beetle",
+      "nearest_cos": 0.8974831088507477
+    },
+    {
+      "frame": 6,
+      "a": "beetle",
+      "b": "goat",
+      "s": 0.0,
+      "ramp": 0.9734310846548542,
+      "nearest": "beetle",
+      "nearest_cos": 0.9999999999994622
+    },
+    {
+      "frame": 7,
+      "a": "beetle",
+      "b": "goat",
+      "s": 0.3333333333333333,
+      "ramp": 0.8375177233759241,
+      "nearest": "beetle",
+      "nearest_cos": 0.903817472838791
+    }
+  ]
+}
