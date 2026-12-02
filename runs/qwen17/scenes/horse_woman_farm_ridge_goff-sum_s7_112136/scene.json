@@ -1,0 +1,236 @@
+{
+  "args": {
+    "run": "runs/qwen17",
+    "template": "a photo of a {0} and a {1} on a {2}",
+    "words": "horse,woman,farm",
+    "change": null,
+    "frames": 3,
+    "map": "ridge",
+    "glob": "off",
+    "gmix": "sum",
+    "alpha": null,
+    "seed": 7,
+    "size": 768,
+    "nsteps": 25,
+    "guidance": 5.0,
+    "fps": 3.0,
+    "offload": false,
+    "dry": false
+  },
+  "alpha": 1.5,
+  "start": "a photo of a horse and a woman on a farm",
+  "end": "a photo of a cow and a man on a beach",
+  "slots": [
+    [
+      5
+    ],
+    [
+      8
+    ],
+    [
+      11
+    ]
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "state": [
+        [
+          "horse",
+          "horse",
+          0.0
+        ],
+        [
+          "woman",
+          "woman",
+          0.0
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 1,
+      "state": [
+        [
+          "horse",
+          "cow",
+          0.3333333333333333
+        ],
+        [
+          "woman",
+          "woman",
+          0.0
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 2,
+      "state": [
+        [
+          "horse",
+          "cow",
+          0.6666666666666666
+        ],
+        [
+          "woman",
+          "woman",
+          0.0
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 3,
+      "state": [
+        [
+          "horse",
+          "cow",
+          1.0
+        ],
+        [
+          "woman",
+          "woman",
+          0.0
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 4,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "woman",
+          "man",
+          0.3333333333333333
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 5,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "woman",
+          "man",
+          0.6666666666666666
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 6,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "woman",
+          "man",
+          1.0
+        ],
+        [
+          "farm",
+          "farm",
+          0.0
+        ]
+      ]
+    },
+    {
+      "frame": 7,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "man",
+          "man",
+          0.0
+        ],
+        [
+          "farm",
+          "beach",
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "frame": 8,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "man",
+          "man",
+          0.0
+        ],
+        [
+          "farm",
+          "beach",
+          0.6666666666666666
+        ]
+      ]
+    },
+    {
+      "frame": 9,
+      "state": [
+        [
+          "cow",
+          "cow",
+          0.0
+        ],
+        [
+          "man",
+          "man",
+          0.0
+        ],
+        [
+          "farm",
+          "beach",
+          1.0
+        ]
+      ]
+    }
+  ]
+}
