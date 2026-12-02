@@ -1,0 +1,126 @@
+{
+  "args": {
+    "run": "runs/qwen17",
+    "start": "dog",
+    "path": "dog,dog+horse+goat+cow,horse+cow+sheep+pig+goat,farm",
+    "steps": 10,
+    "fatigue": "thought",
+    "goal": null,
+    "beta": 0.0,
+    "walk_seed": 0,
+    "mode": "words",
+    "inbetween": 3,
+    "map": "ridge",
+    "alpha": null,
+    "seed": 7,
+    "size": 768,
+    "nsteps": 25,
+    "guidance": 5.0,
+    "fps": 4.0,
+    "offload": false,
+    "out": null,
+    "dry": false,
+    "max_frames": null,
+    "blocks": "all"
+  },
+  "alpha": 1.5,
+  "prompt": "a photo of a dog",
+  "path": [
+    "dog",
+    "dog+horse+goat+cow",
+    "horse+cow+sheep+pig+goat",
+    "farm"
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "a": "dog",
+      "b": "dog+horse+goat+cow",
+      "s": 0.0,
+      "ramp": 0.0,
+      "nearest": "dog",
+      "nearest_cos": 0.9999999999994857
+    },
+    {
+      "frame": 1,
+      "a": "dog",
+      "b": "dog+horse+goat+cow",
+      "s": 0.3333333333333333,
+      "ramp": 0.18733642785588522,
+      "nearest": "dog",
+      "nearest_cos": 0.9806502843099982
+    },
+    {
+      "frame": 2,
+      "a": "dog",
+      "b": "dog+horse+goat+cow",
+      "s": 0.6666666666666666,
+      "ramp": 0.3746728557117705,
+      "nearest": "dog",
+      "nearest_cos": 0.8760682375583966
+    },
+    {
+      "frame": 3,
+      "a": "dog+horse+goat+cow",
+      "b": "horse+cow+sheep+pig+goat",
+      "s": 0.0,
+      "ramp": 0.5620092835676558,
+      "nearest": "cow",
+      "nearest_cos": 0.6564096327455864
+    },
+    {
+      "frame": 4,
+      "a": "dog+horse+goat+cow",
+      "b": "horse+cow+sheep+pig+goat",
+      "s": 0.3333333333333333,
+      "ramp": 0.6091079608040713,
+      "nearest": "cow",
+      "nearest_cos": 0.6801720363983449
+    },
+    {
+      "frame": 5,
+      "a": "dog+horse+goat+cow",
+      "b": "horse+cow+sheep+pig+goat",
+      "s": 0.6666666666666666,
+      "ramp": 0.6630515128578603,
+      "nearest": "cow",
+      "nearest_cos": 0.6764709554291627
+    },
+    {
+      "frame": 6,
+      "a": "horse+cow+sheep+pig+goat",
+      "b": "farm",
+      "s": 0.0,
+      "ramp": 0.7223079932970697,
+      "nearest": "sheep",
+      "nearest_cos": 0.6667317160240981
+    },
+    {
+      "frame": 7,
+      "a": "horse+cow+sheep+pig+goat",
+      "b": "farm",
+      "s": 0.3333333333333333,
+      "ramp": 0.7535447910203561,
+      "nearest": "farm",
+      "nearest_cos": 0.7169623075565776
+    },
+    {
+      "frame": 8,
+      "a": "horse+cow+sheep+pig+goat",
+      "b": "farm",
+      "s": 0.6666666666666666,
+      "ramp": 0.8589410112253881,
+      "nearest": "farm",
+      "nearest_cos": 0.9645111850419794
+    },
+    {
+      "frame": 9,
+      "a": "farm",
+      "b": "farm",
+      "s": 0.0,
+      "ramp": 1.0,
+      "nearest": "farm",
+      "nearest_cos": 0.9999999999994781
+    }
+  ]
+}
