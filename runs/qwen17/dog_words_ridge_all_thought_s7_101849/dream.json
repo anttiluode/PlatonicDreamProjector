@@ -1,0 +1,126 @@
+{
+  "args": {
+    "run": "runs/qwen17",
+    "start": "dog",
+    "path": "dog,sand,snow,honey",
+    "steps": 10,
+    "fatigue": "thought",
+    "goal": null,
+    "beta": 0.0,
+    "walk_seed": 0,
+    "mode": "words",
+    "inbetween": 3,
+    "map": "ridge",
+    "alpha": null,
+    "seed": 7,
+    "size": 768,
+    "nsteps": 25,
+    "guidance": 5.0,
+    "fps": 4.0,
+    "offload": false,
+    "out": null,
+    "dry": false,
+    "max_frames": null,
+    "blocks": "all"
+  },
+  "alpha": 1.5,
+  "prompt": "a photo of a dog",
+  "path": [
+    "dog",
+    "sand",
+    "snow",
+    "honey"
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "a": "dog",
+      "b": "sand",
+      "s": 0.0,
+      "ramp": 0.0,
+      "nearest": "dog",
+      "nearest_cos": 0.9999999999994857
+    },
+    {
+      "frame": 1,
+      "a": "dog",
+      "b": "sand",
+      "s": 0.3333333333333333,
+      "ramp": 0.3368049615746119,
+      "nearest": "dog",
+      "nearest_cos": 0.8879605521576088
+    },
+    {
+      "frame": 2,
+      "a": "dog",
+      "b": "sand",
+      "s": 0.6666666666666666,
+      "ramp": 0.6736099231492239,
+      "nearest": "sand",
+      "nearest_cos": 0.9022412798038312
+    },
+    {
+      "frame": 3,
+      "a": "sand",
+      "b": "snow",
+      "s": 0.0,
+      "ramp": 1.0,
+      "nearest": "sand",
+      "nearest_cos": 0.999999999999506
+    },
+    {
+      "frame": 4,
+      "a": "sand",
+      "b": "snow",
+      "s": 0.3333333333333333,
+      "ramp": 0.9107468705853621,
+      "nearest": "sand",
+      "nearest_cos": 0.9160432903919986
+    },
+    {
+      "frame": 5,
+      "a": "sand",
+      "b": "snow",
+      "s": 0.6666666666666666,
+      "ramp": 0.9093415358185551,
+      "nearest": "snow",
+      "nearest_cos": 0.907450867375545
+    },
+    {
+      "frame": 6,
+      "a": "snow",
+      "b": "honey",
+      "s": 0.0,
+      "ramp": 1.0,
+      "nearest": "snow",
+      "nearest_cos": 0.9999999999994909
+    },
+    {
+      "frame": 7,
+      "a": "snow",
+      "b": "honey",
+      "s": 0.3333333333333333,
+      "ramp": 0.8920860804528529,
+      "nearest": "snow",
+      "nearest_cos": 0.9078938904804646
+    },
+    {
+      "frame": 8,
+      "a": "snow",
+      "b": "honey",
+      "s": 0.6666666666666666,
+      "ramp": 0.8837275458577926,
+      "nearest": "honey",
+      "nearest_cos": 0.8882225628297633
+    },
+    {
+      "frame": 9,
+      "a": "honey",
+      "b": "honey",
+      "s": 0.0,
+      "ramp": 0.9842434352502667,
+      "nearest": "honey",
+      "nearest_cos": 0.9999999999994604
+    }
+  ]
+}
