@@ -103,6 +103,21 @@ Rendering the same path with `--map procrustes` and `--map shuffled` is the
 quickest honest look: if the shuffled film follows the path too, the effect is
 coming from somewhere other than the rotation.
 
+## Scene mode: several addressed slots (`scene.py`)
+
+`dream.py` carries one noun, so an ensemble can only arrive as a centroid.
+`scene.py` uses a prompt with several noun slots,
+`"a photo of a {0} and a {1} on a {2}"` (horse, woman, farm). Each slot gets its
+own rotated Qwen push in its own token positions, and changes are applied one
+after another and kept: horse -> cow, woman -> man, farm -> beach. Binding test:
+does one addressed thing change while the others and the context hold? It ends
+with two native renders on the same seed (start and end prompt as plain text).
+
+```
+python scene.py --run runs/qwen17                  # defaults: ridge, global on
+python scene.py --run runs/qwen17 --global off     # slot tokens only, no sentence-level push
+```
+
 ## Results so far (Qwen3-1.7B, RTX 3060, Dec 2 2026)
 
 - **J-lens works.** 387 bank words are single Qwen tokens. Lens at layer 23

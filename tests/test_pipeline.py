@@ -96,3 +96,60 @@ if __name__ == "__main__":
     test_steer_positions()
     test_pipeline()
     print("ALL OK")
+
+
+def test_scene_slots():
+    """slot_positions with a whitespace tokenizer (CLIP pre-splits on spaces too)."""
+    from scene import plan, slot_positions
+
+    class Tok:
+        def __call__(self, text, add_special_tokens=True):
+            ids = [hash(w) % 1000 for w in text.split()]
+            # pretend 'woman' is two BPE pieces
+            ids = [x for w in text.split() for x in ([1, 2] if w == "woman" else [hash(w) % 1000])]
+            if add_special_tokens:
+                ids = [0] + ids + [9]
+            return type("R", (), {"input_ids": ids})()
+
+    t = "a photo of a {0} and a {1} on a {2}"
+    pos = slot_positions(Tok(), t, ["horse", "woman", "farm"])
+    # <bos> a photo of a horse and a wo man on a farm
+    #  0    1   2    3  4   5    6  7  8  9   10 11  12
+    assert pos == [[5], [8, 9], [12]], pos
+    states, final = plan(["horse", "woman", "farm"], [(0, "cow"), (2, "beach")], 2)
+    assert final == ["cow", "woman", "beach"]
+    assert states[2][0] == ("horse", "cow", 1.0) and states[3][0] == ("cow", "cow", 0.0)
+    assert states[4][2] == ("farm", "beach", 1.0)
+
+
+if __name__ == "__main__":
+    test_scene_slots()
+    print("scene OK")
+
+
+def test_scene_condition():
+    """Only the changed slot's tokens (and, with glob, EOT/pooled) move; others untouched."""
+    import numpy as np, torch
+    from scene import condition
+    K, d = 4, 8
+    rng = np.random.default_rng(0)
+    Vc = rng.normal(size=(K, d)); I = {"horse": 0, "woman": 1, "farm": 2, "cow": 3}
+    maps = {f"m_{b}": np.array(1.0) for b in BLOCKS}
+    dims = {"enc1_word": 768, "enc2_word": 1280, "enc1_eot": 768, "enc2_eot": 1280, "pooled": 1280}
+    R = {b: rng.normal(size=(dims[b], d)) for b in BLOCKS}
+    lm = lambda f, t, s: (1 - s) * Vc[I[f]] + s * Vc[I[t]]
+    push = lambda bl, w0, f, t, s: R[bl] @ (lm(f, t, s) - Vc[I[w0]])
+    E0, P0 = torch.zeros(77, 2048), torch.zeros(1280)
+    slots, eot = [[5], [8, 9], [12]], 13
+    st = [("horse", "cow", 1.0), ("woman", "woman", 0.0), ("farm", "farm", 0.0)]
+    for glob in (True, False):
+        E, P = condition(E0, P0, st, ["horse", "woman", "farm"], slots, eot, lm, push, Vc, I, maps, 1.5, 1e-9, glob)
+        moved = set(int(r) for r in torch.nonzero(E.abs().sum(1)).flatten())
+        assert {5} <= moved and not (moved & {8, 9, 12}) and not (moved & set(range(0, 5))), moved
+        assert (13 in moved) == glob and (P.abs().sum() > 0) == glob
+        assert abs(E[5, :768].norm().item() - 1.5) < 1e-4
+
+
+if __name__ == "__main__":
+    test_scene_condition()
+    print("scene condition OK")
