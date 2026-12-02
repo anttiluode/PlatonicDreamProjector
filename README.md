@@ -89,6 +89,9 @@ frames and `--mode thought` frames show directions no single word names.
 --map procrustes | ridge | shuffled | own
                            own = SDXL's own vectors (upper bound); shuffled = null (should NOT follow the walk)
 --path dog,wolf,moon,...   render a hand-made path instead of a walk
+--path dog,dog+horse+goat+cow,farm
+                           a waypoint "a+b+c" is an ensemble: the centroid of those words
+                           (J-space and SDXL's own space). The first waypoint must be one word.
 --goal ocean --beta 0.3    pull the walk towards a word
 --fatigue word | thought | none
 --seed 7                   the fixed image noise (same seed = comparable films)

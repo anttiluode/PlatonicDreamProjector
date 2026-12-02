@@ -213,12 +213,26 @@ def main():
 
     W = Walker(V, words, fatigue=a.fatigue, goal=a.goal, beta=a.beta, seed=a.walk_seed)
     if a.path:
+        # A waypoint can be one word or an ensemble "dog+horse+goat": the centroid of
+        # those words' vectors (in Qwen's J-space, and in SDXL's own space for --map own).
         path = [w.strip() for w in a.path.split(",")]
-        missing = [w for w in path if w not in W.index]
+        if "+" in path[0]:
+            ap.error("the first waypoint is the prompt's object, so it must be a single word")
+        missing = [p for w in path for p in w.split("+") if p not in W.index]
         if missing:
             ap.error(f"not in the word bank: {missing}")
-        idx = [W.index[w] for w in path]
-        xs = W.Vn[idx]
+        idx = []
+        for w in path:
+            if "+" not in w:
+                idx.append(W.index[w])
+                continue
+            ids = [W.index[p] for p in w.split("+")]
+            words.append(w)
+            Vc = np.vstack([Vc, Vc[ids].mean(0)])
+            if Yc is not None:
+                Yc = {bl: np.vstack([Y, Y[ids].mean(0)]) for bl, Y in Yc.items()}
+            idx.append(len(words) - 1)
+        xs = normalize_rows(Vc[idx])
     else:
         r = W.walk(a.start, a.steps)
         idx, xs, path = r["idx"], r["x"], r["path"]
@@ -227,13 +241,13 @@ def main():
 
     frames = plan_frames(idx, xs, Vc, a.mode, a.inbetween)
     rng = np.random.default_rng(0)
-    pairs = rng.integers(0, len(Vc), size=(500, 2))
+    pairs = rng.integers(0, len(Vn), size=(500, 2))           # bank words only
     ref = float(np.median(np.linalg.norm(Vc[pairs[:, 0]] - Vc[pairs[:, 1]], axis=1)))
     t_start = frames[0]["t"]          # Vc[start] in words mode, the scaled start state in thought mode
     for f in frames:
         f["dLM"] = f["t"] - t_start
         f["ramp"] = float(min(1.0, np.linalg.norm(f["dLM"]) / ref))
-        s = Vn @ (f["t"] / (np.linalg.norm(f["t"]) + 1e-12))
+        s = Vn @ (f["t"] / (np.linalg.norm(f["t"]) + 1e-12))   # nearest among bank words only
         j = int(np.argmax(s))
         f["near"], f["near_cos"] = words[j], float(s[j])
     for i, f in enumerate(frames):
