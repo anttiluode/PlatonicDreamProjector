@@ -105,6 +105,14 @@ coming from somewhere other than the rotation.
 - **J-lens works.** 387 bank words are single Qwen tokens. Lens at layer 23
   (87% depth) took 8.5 min for 64 WikiText passages. Steering check: the
   target became top-1 among the 387 words for **40/40** words (unsteered 0/40).
+- **The rotation into SDXL is real on held-out words.** Fit on 329 words,
+  tested on 58 stem-disjoint ones (chance top-1 = 1.7%): rotating Qwen's
+  J-lens vector lands nearest SDXL's own vector for the same word top-1 in
+  **93-100%** of cases across all five conditioning blocks (top-5: 100%).
+  The shuffled rotation gets 0-2%. Ridge has higher cosine (0.41-0.61 vs
+  0.34-0.48) but the plain rotation is as good or better at retrieval (ridge
+  drops to 74% on the enc2 EOT block). That's the paper's claim reproduced on a
+  new pair: Qwen3-1.7B -> SDXL's CLIP encoders. (`runs/qwen17/maps_heldout.json`)
 - **Tire the thought, first real numbers** (120 walks x 16 steps, measured in
   SDXL's own CLIP space). At matched coherence, thought-fatigue repeats less
   than word-fatigue-plus-noise by +0.005 to +0.015, except at the weakest
