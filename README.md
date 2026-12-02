@@ -140,6 +140,19 @@ coming from somewhere other than the rotation.
   as ridge. Next runs: `--map ridge`, and `--blocks word` (leave the EOT/padding
   and pooled blocks - which carry global style - alone).
 
+- **Same 8 frames, two variants.**
+  - `--blocks word` (push only the word tokens): the dog never leaves. It
+    sticks its tongue out at the coffee frames, then turns into a scruffy,
+    goat-kid-looking dog on straw at the beetle frames. The object's identity
+    lives in the EOT/padding and pooled blocks; the word tokens only bend
+    attributes and setting. Also, the "goatness" shows up while the walk still
+    says *beetle*; goat isn't reached until frame 9.
+  - `--map ridge` (all blocks): clearly the best so far. Coffee is a café shelf
+    of cups and jars, the next frame is beans scattered on earth from above,
+    and the beetle frames are real photos: a green beetle on a hand in a
+    garden. Transition frames (2, 4) are still striped texture. This matches
+    the numbers: ridge has the higher cosine with SDXL's own directions.
+
 ## If dream.py drops back to the prompt while loading
 
 A silent exit during "Loading pipeline components" is a native crash or
