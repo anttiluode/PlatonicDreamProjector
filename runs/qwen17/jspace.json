@@ -1,0 +1,9 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "layer": 23,
+  "depth": 0.8666666666666667,
+  "n_layers": 28,
+  "contexts": 64,
+  "seq": 128,
+  "n_words": 387
+}
