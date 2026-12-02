@@ -1,0 +1,126 @@
+{
+  "args": {
+    "run": "runs/qwen17",
+    "start": "dog",
+    "path": "dog,horse,goat,eagle",
+    "steps": 10,
+    "fatigue": "thought",
+    "goal": null,
+    "beta": 0.0,
+    "walk_seed": 0,
+    "mode": "words",
+    "inbetween": 3,
+    "map": "ridge",
+    "alpha": null,
+    "seed": 7,
+    "size": 768,
+    "nsteps": 25,
+    "guidance": 5.0,
+    "fps": 4.0,
+    "offload": false,
+    "out": null,
+    "dry": false,
+    "max_frames": null,
+    "blocks": "all"
+  },
+  "alpha": 1.5,
+  "prompt": "a photo of a dog",
+  "path": [
+    "dog",
+    "horse",
+    "goat",
+    "eagle"
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "a": "dog",
+      "b": "horse",
+      "s": 0.0,
+      "ramp": 0.0,
+      "nearest": "dog",
+      "nearest_cos": 0.9999999999994857
+    },
+    {
+      "frame": 1,
+      "a": "dog",
+      "b": "horse",
+      "s": 0.3333333333333333,
+      "ramp": 0.28883069651110893,
+      "nearest": "dog",
+      "nearest_cos": 0.9243914988346484
+    },
+    {
+      "frame": 2,
+      "a": "dog",
+      "b": "horse",
+      "s": 0.6666666666666666,
+      "ramp": 0.5776613930222179,
+      "nearest": "horse",
+      "nearest_cos": 0.8919898073876471
+    },
+    {
+      "frame": 3,
+      "a": "horse",
+      "b": "goat",
+      "s": 0.0,
+      "ramp": 0.866492089533327,
+      "nearest": "horse",
+      "nearest_cos": 0.9999999999994252
+    },
+    {
+      "frame": 4,
+      "a": "horse",
+      "b": "goat",
+      "s": 0.3333333333333333,
+      "ramp": 0.7831327555438256,
+      "nearest": "horse",
+      "nearest_cos": 0.9097426886634581
+    },
+    {
+      "frame": 5,
+      "a": "horse",
+      "b": "goat",
+      "s": 0.6666666666666666,
+      "ramp": 0.7877770127148068,
+      "nearest": "goat",
+      "nearest_cos": 0.9171125518124709
+    },
+    {
+      "frame": 6,
+      "a": "goat",
+      "b": "eagle",
+      "s": 0.0,
+      "ramp": 0.8790310962033311,
+      "nearest": "goat",
+      "nearest_cos": 0.9999999999994407
+    },
+    {
+      "frame": 7,
+      "a": "goat",
+      "b": "eagle",
+      "s": 0.3333333333333333,
+      "ramp": 0.7962848290461504,
+      "nearest": "goat",
+      "nearest_cos": 0.8972030772484754
+    },
+    {
+      "frame": 8,
+      "a": "goat",
+      "b": "eagle",
+      "s": 0.6666666666666666,
+      "ramp": 0.8177735084206412,
+      "nearest": "eagle",
+      "nearest_cos": 0.9119799805598614
+    },
+    {
+      "frame": 9,
+      "a": "eagle",
+      "b": "eagle",
+      "s": 0.0,
+      "ramp": 0.9363480199205172,
+      "nearest": "eagle",
+      "nearest_cos": 0.9999999999994666
+    }
+  ]
+}
