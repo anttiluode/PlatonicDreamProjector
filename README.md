@@ -1,5 +1,7 @@
 # Platonic Dream Projector
 
+**Write-up of the first day's results: [WRITEUP.md](WRITEUP.md)**
+
 A wordless walk through a language model's **J-space**, rotated into an image
 generator and rendered as a film.
 

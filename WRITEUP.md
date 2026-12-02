@@ -89,7 +89,7 @@ Each film ends with the start and end prompts rendered natively on the same seed
 
 * horse → cow: clean. The horse becomes a cow at 2/3; the woman stays the same
   woman, same pose and smile. **Binding holds for the first change.**
-* woman → man: **the man goes to the wrong thing.** The woman turns her back to
+* woman → man: **the man goes to the wrong thing.** In frames 5–6 the woman turns her back to
   the camera (her face is hidden — the identity is left ambiguous rather than
   changed), and the **cow grows horns**: the "male" part of the push is bound to
   the cow — a bull. Antti's reading, "cow + man = male cow", is exactly this.
