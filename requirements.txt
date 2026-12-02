@@ -1,0 +1,12 @@
+# Install torch with CUDA first, e.g. for an RTX 3060:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch
+transformers>=4.51
+diffusers>=0.30
+accelerate
+safetensors
+numpy
+pillow
+imageio[ffmpeg]
+# optional: WikiText-103 contexts for the J-lens (built-in text is used otherwise)
+datasets
