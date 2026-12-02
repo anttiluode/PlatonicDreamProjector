@@ -22,7 +22,15 @@ the WHOLE sentence - they are where SDXL decides "what is this picture". The
 word-only run in dream.py showed that pushing word tokens alone barely changes
 identity. So by default each slot's push is ALSO added to the global blocks
 (--global on). With --global off, only the slot's own tokens move, which tests
-how much an addressed slot can do by itself.
+how much an addressed slot can do by itself. When several slots have changed,
+--global-mix sum (default) gives the global blocks ONE push along the combined
+change, sized like a single-noun push; --global-mix each stacks one full push per
+slot (what the first version did - it over-drives the global summary).
+
+All default scene words are among the words the film maps were fitted on, so
+this tests binding, not generalization to unseen words (that is
+maps_heldout.json). --map own (SDXL's own vectors) separates SDXL's binding from
+the cross-model translation error.
 
 At the end, two NATIVE reference frames are rendered on the same seed: the
 start prompt and the final prompt typed as plain text ("a photo of a cow and a
@@ -83,10 +91,16 @@ def plan(words, changes, frames_per_change):
     return states, cur
 
 
-def condition(E0, P0, st, words0, slots, eot, lm, push, Vc, I, maps, alpha, ref, glob):
+def condition(E0, P0, st, words0, slots, eot, lm, push, Vc, I, maps, alpha, ref, glob, mix="sum"):
     """Conditioning for one frame: each changed slot pushes its own token positions,
-    and (glob) the sentence-level EOT/padding and pooled blocks."""
+    and (glob) the sentence-level EOT/padding and pooled blocks.
+
+    mix="sum"  : the global blocks get ONE push along the summed change of all
+                 slots, sized like a single-noun push (no piling up).
+    mix="each" : every changed slot adds its own full push to the global blocks."""
     E, P = E0.clone(), P0.clone()
+    g_total = {bl: None for bl in GLOBAL_BLOCKS}
+    dLM_total = None
     for k, (w0, (f, t, s)) in enumerate(zip(words0, st)):
         if f == t == w0:
             continue
@@ -96,17 +110,30 @@ def condition(E0, P0, st, words0, slots, eot, lm, push, Vc, I, maps, alpha, ref,
             d = torch.as_tensor(push(bl, w0, f, t, s), dtype=E.dtype, device=E.device)
             if d.norm() > 1e-9:
                 E[slots[k], sl] += alpha * float(maps[f"m_{bl}"]) * ramp * d / d.norm()
-        if glob:
-            for bl, sl in GLOBAL_BLOCKS.items():
-                d = torch.as_tensor(push(bl, w0, f, t, s), dtype=E.dtype, device=E.device)
-                if d.norm() < 1e-9:
-                    continue
-                u = alpha * float(maps[f"m_{bl}"]) * ramp * d / d.norm()
-                if bl == "pooled":
-                    P += u.to(P.dtype)
-                else:
-                    E[eot:, sl] += u
+        if not glob:
+            continue
+        dLM_total = dLM if dLM_total is None else dLM_total + dLM
+        for bl, sl in GLOBAL_BLOCKS.items():
+            d = torch.as_tensor(push(bl, w0, f, t, s), dtype=E.dtype, device=E.device)
+            if mix == "sum":
+                g_total[bl] = d if g_total[bl] is None else g_total[bl] + d
+                continue
+            if d.norm() > 1e-9:
+                _add_global(E, P, eot, bl, sl, alpha * float(maps[f"m_{bl}"]) * ramp * d / d.norm())
+    if glob and mix == "sum" and dLM_total is not None:
+        ramp = float(min(1.0, np.linalg.norm(dLM_total) / ref))
+        for bl, sl in GLOBAL_BLOCKS.items():
+            d = g_total[bl]
+            if d is not None and d.norm() > 1e-9:
+                _add_global(E, P, eot, bl, sl, alpha * float(maps[f"m_{bl}"]) * ramp * d / d.norm())
     return E, P
+
+
+def _add_global(E, P, eot, bl, sl, u):
+    if bl == "pooled":
+        P += u.to(P.dtype)
+    else:
+        E[eot:, sl] += u
 
 
 def main():
@@ -119,6 +146,8 @@ def main():
     ap.add_argument("--frames", type=int, default=3, help="frames per change")
     ap.add_argument("--map", default="ridge", choices=["procrustes", "ridge", "shuffled", "own"])
     ap.add_argument("--global", dest="glob", default="on", choices=["on", "off"])
+    ap.add_argument("--global-mix", dest="gmix", default="sum", choices=["sum", "each"],
+                    help="sum: one combined push on the sentence-level blocks; each: one per changed slot")
     ap.add_argument("--alpha", type=float, default=None, help="default 1.5 (maps) / 2.0 (own)")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--size", type=int, default=768)
@@ -168,7 +197,7 @@ def main():
         return
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    out = os.path.join(a.run, "scenes", f"{'_'.join(words0)}_{a.map}_g{a.glob}_s{a.seed}_{time.strftime('%H%M%S')}")
+    out = os.path.join(a.run, "scenes", f"{'_'.join(words0)}_{a.map}_g{a.glob}-{a.gmix}_s{a.seed}_{time.strftime('%H%M%S')}")
     os.makedirs(os.path.join(out, "frames"), exist_ok=True)
     pipe = load_pipe(device, a.offload)
     text = SDXLText.from_pipe(pipe, device)
@@ -188,7 +217,7 @@ def main():
     shots, log = [], []
     t0 = time.time()
     for i, st in enumerate(states):
-        E, P = condition(E0, P0, st, words0, slots, eot, lm, push, Vc, I, maps, alpha, ref, a.glob == "on")
+        E, P = condition(E0, P0, st, words0, slots, eot, lm, push, Vc, I, maps, alpha, ref, a.glob == "on", a.gmix)
         img = render(E, P)
         img.save(os.path.join(out, "frames", f"{i:04d}.png"))
         cap = f"{i:02d}  " + " | ".join(f if f == t else f"{f}>{t} {s:.2f}" for f, t, s in st)

@@ -148,6 +148,13 @@ def test_scene_condition():
         assert {5} <= moved and not (moved & {8, 9, 12}) and not (moved & set(range(0, 5))), moved
         assert (13 in moved) == glob and (P.abs().sum() > 0) == glob
         assert abs(E[5, :768].norm().item() - 1.5) < 1e-4
+    # two changed slots: "sum" gives one single-size global push, "each" stacks two
+    st2 = [("horse", "cow", 1.0), ("woman", "woman", 0.0), ("farm", "cow", 1.0)]
+    n = {}
+    for mix in ("sum", "each"):
+        E, P = condition(E0, P0, st2, ["horse", "woman", "farm"], slots, eot, lm, push, Vc, I, maps, 1.5, 1e-9, True, mix)
+        n[mix] = P.norm().item()
+    assert abs(n["sum"] - 1.5) < 1e-4 and n["each"] > 1.6, n
 
 
 if __name__ == "__main__":

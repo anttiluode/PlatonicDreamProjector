@@ -118,6 +118,12 @@ python scene.py --run runs/qwen17                  # defaults: ridge, global on
 python scene.py --run runs/qwen17 --global off     # slot tokens only, no sentence-level push
 ```
 
+With several slots changed, the sentence-level blocks get one combined push
+(`--global-mix sum`, default) rather than one full push per slot stacked up
+(`each`). The default scene words are all in the fitted set, so this tests
+binding, not generalization (that's `maps_heldout.json`); `--map own` gives
+SDXL's own vectors for comparison.
+
 ## Results so far (Qwen3-1.7B, RTX 3060, Dec 2 2026)
 
 - **J-lens works.** 387 bank words are single Qwen tokens. Lens at layer 23
