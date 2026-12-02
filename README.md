@@ -171,6 +171,17 @@ coming from somewhere other than the rotation.
     many repeats. The broken stripes appeared only when blending concepts of very
     different unit size (dog <-> coffee, coffee <-> beetle).
 
+- **Ensembles of identities (`dog,dog+horse+goat+cow,horse+cow+sheep+pig+goat,farm`, ridge).**
+  The average of several animals is drawn as ONE animal, never a herd: a
+  dog-pony chimera on the way, then a single prototype "farm animal" - cow body,
+  horse-like forelock, and a pale sheep-like face exactly where Qwen's nearest
+  word to the centroid switches from cow (0.66) to sheep (0.67). Only "farm"
+  becomes a place: farmland seen from above. So averaging *identities* gives one
+  exemplar of the kind; averaging over *space* (farm, sand) gives a field. This
+  is also the first run with real hybrids: the animal film flipped identity
+  between 1/3 and 2/3, while a centroid with no dominant member is drawn as a
+  blend.
+
 ## If dream.py drops back to the prompt while loading
 
 A silent exit during "Loading pipeline components" is a native crash or
