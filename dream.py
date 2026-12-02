@@ -30,13 +30,26 @@ cosine, so in-between frames show how far the thought is from any word.
     python dream.py --run runs/qwen17 --start dog --dry        (plan only, no GPU)
 """
 
-import argparse
-import json
 import os
-import time
 
-import numpy as np
-import torch
+# Keep TensorFlow out of this process (transformers imports it if installed; on
+# Windows its DLLs and memory grab sit badly next to torch + a 5 GB UNet), and
+# make a native crash print a stack instead of silently dropping to the prompt.
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+os.environ.setdefault("USE_FLAX", "0")
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+import faulthandler  # noqa: E402
+
+faulthandler.enable()
+
+import argparse  # noqa: E402
+import gc  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 from sdxl_blocks import BLOCKS, SDXL, SDXLText, prompt_for, steer
 from walker import Walker, normalize_rows
@@ -107,17 +120,50 @@ def save_video(imgs, path, fps):
         return gif
 
 
-def load_pipe(device, offload):
-    from diffusers import StableDiffusionXLPipeline
-    kw = dict(variant="fp16", use_safetensors=True)
+def _ram():
     try:
-        pipe = StableDiffusionXLPipeline.from_pretrained(SDXL, torch_dtype=torch.float16, **kw)
-    except Exception:  # noqa: BLE001
-        pipe = StableDiffusionXLPipeline.from_pretrained(SDXL, torch_dtype=torch.float16)
+        import psutil
+        vm = psutil.virtual_memory()
+        return f"RAM free {vm.available / 2**30:.1f} of {vm.total / 2**30:.1f} GB"
+    except ImportError:
+        return ""
+
+
+def _vram():
+    if not torch.cuda.is_available():
+        return ""
+    free, total = torch.cuda.mem_get_info()
+    return f"VRAM free {free / 2**30:.1f} of {total / 2**30:.1f} GB"
+
+
+def stage(msg):
+    print(f"[load] {msg}   {_ram()}  {_vram()}", flush=True)
+
+
+def load_pipe(device, offload):
+    """Load SDXL one heavy part at a time, each straight to the GPU, so CPU RAM
+    never has to hold the whole pipeline at once (the 5 GB UNet is the peak)."""
+    from diffusers import AutoencoderKL, StableDiffusionXLPipeline, UNet2DConditionModel
+    common = dict(torch_dtype=torch.float16, variant="fp16", use_safetensors=True,
+                  low_cpu_mem_usage=True)
+    stage("UNet (5.1 GB)")
+    unet = UNet2DConditionModel.from_pretrained(SDXL, subfolder="unet", **common)
+    if not offload:
+        unet.to(device)
+    gc.collect()
+    stage("VAE")
+    vae = AutoencoderKL.from_pretrained(SDXL, subfolder="vae", **common)
+    if not offload:
+        vae.to(device)
+    gc.collect()
+    stage("text encoders + scheduler")
+    pipe = StableDiffusionXLPipeline.from_pretrained(SDXL, unet=unet, vae=vae, **common)
     if offload:
         pipe.enable_model_cpu_offload()
     else:
         pipe.to(device)
+    gc.collect()
+    stage("pipeline ready")
     pipe.set_progress_bar_config(disable=True)
     return pipe
 
@@ -144,6 +190,7 @@ def main():
     ap.add_argument("--offload", action="store_true", help="CPU-offload SDXL parts (slower, less VRAM)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry", action="store_true", help="print the plan, render nothing")
+    ap.add_argument("--max-frames", type=int, default=None, help="render only the first N frames (quick test)")
     a = ap.parse_args()
     if a.map == "own" and a.mode == "thought":
         ap.error("--map own has no vector for a wordless state; use --mode words")
@@ -190,6 +237,8 @@ def main():
         print(f"  frame {i:3d}  {tag:24s} ramp {f['ramp']:.2f}  nearest word: {f['near']} ({f['near_cos']:.2f})")
     if a.dry:
         return
+    if a.max_frames:
+        frames = frames[: a.max_frames]
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":

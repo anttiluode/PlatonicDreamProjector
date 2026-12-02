@@ -100,10 +100,37 @@ Rendering the same path with `--map procrustes` and `--map shuffled` is the
 quickest honest look: if the shuffled film follows the path too, the effect is
 coming from somewhere other than the rotation.
 
+## Results so far (Qwen3-1.7B, RTX 3060, Dec 2 2026)
+
+- **J-lens works.** 387 bank words are single Qwen tokens. Lens at layer 23
+  (87% depth) took 8.5 min for 64 WikiText passages. Steering check: the
+  target became top-1 among the 387 words for **40/40** words (unsteered 0/40).
+- **Tire the thought, first real numbers** (120 walks x 16 steps, measured in
+  SDXL's own CLIP space). At matched coherence, thought-fatigue repeats less
+  than word-fatigue-plus-noise by +0.005 to +0.015, except at the weakest
+  setting (-0.009). The same shape shows in J-space and in the static
+  unembedding. That is a small, consistent bend of the curve, about the size
+  of walk-to-walk noise, not a clear win yet.
+- Walks are jumpy (dog -> coffee -> beetle -> goat -> horse -> museum ...):
+  with 387 nouns, centered J-space neighbours are far apart (consecutive-step
+  cosine ~0.15). A bigger bank would give the walker nearer neighbours.
+
+## If dream.py drops back to the prompt while loading
+
+A silent exit during "Loading pipeline components" is a native crash or
+running out of RAM. dream.py now loads the UNet and VAE one at a time straight
+onto the GPU, keeps TensorFlow out of the process, and prints RAM/VRAM free at
+each stage (`pip install psutil` to see RAM). If it still dies:
+
+- `echo $LASTEXITCODE` in PowerShell right after (e.g. -1073741819 = access violation),
+- check `ollama ps` - a loaded Ollama model holds RAM/VRAM,
+- try `--offload`,
+- quick test without the full film: `python dream.py --run runs/qwen17 --start dog --max-frames 2`.
+
 ## Status
 
-- Not yet run on the real models. Everything is tested on CPU on **tiny random
-  Qwen3 models** (`tests/`):
+- Stages 1-3 have run on the real models (above); the film has not rendered yet.
+  The code is also tested on CPU on **tiny random Qwen3 models** (`tests/`):
   - explicit J matches finite differences (rel. error 1.8e-4, limited by the
     float32 RMSNorm, not the Jacobian), batched and looped backward agree;
   - the tiny model passes its own steering check;

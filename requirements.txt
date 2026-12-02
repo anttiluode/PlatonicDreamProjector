@@ -10,3 +10,5 @@ pillow
 imageio[ffmpeg]
 # optional: WikiText-103 contexts for the J-lens (built-in text is used otherwise)
 datasets
+# optional: RAM readout while dream.py loads SDXL
+psutil
