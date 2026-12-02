@@ -123,6 +123,23 @@ coming from somewhere other than the rotation.
   with 387 nouns, centered J-space neighbours are far apart (consecutive-step
   cosine ~0.15). A bigger bank would give the walker nearer neighbours.
 
+- **First film frames (dog -> coffee -> beetle, procrustes, all blocks, seed 7).**
+  The pictures follow the walk's meaning: coffee *beans* appear exactly at the
+  "coffee" frame, beetles at the three "beetle" frames, and the nearest-word
+  caption matches what SDXL drew at frames 0, 1, 3, 5, 6 and 7. But after the
+  first push the "photo" is lost. Frames become flat wallpaper / tiled
+  patterns, and two transition frames (2, 4) show neither object, only
+  texture or a tiled collage.
+  Why, numerically: on held-out pairs the rotated push R(v_new - v_old) has
+  cosine only 0.34-0.47 with SDXL's own (y_new - y_old), so at alpha = 1.5 about
+  0.6 class distances go where they should and ~1.3 go off-axis. Retrieval is
+  near-perfect (the push points nearest the right word) while most of its length
+  is sideways, and the sideways part seems to read as "pattern, not photo".
+  Ridge raises that cosine by 0.04-0.12; projecting onto SDXL's own PCA subspace
+  does not help; soft-snapping onto SDXL's own word vectors helps about as much
+  as ridge. Next runs: `--map ridge`, and `--blocks word` (leave the EOT/padding
+  and pooled blocks - which carry global style - alone).
+
 ## If dream.py drops back to the prompt while loading
 
 A silent exit during "Loading pipeline components" is a native crash or

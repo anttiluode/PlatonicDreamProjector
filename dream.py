@@ -191,10 +191,14 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry", action="store_true", help="print the plan, render nothing")
     ap.add_argument("--max-frames", type=int, default=None, help="render only the first N frames (quick test)")
+    ap.add_argument("--blocks", default="all", choices=["all", "word", "word+pooled"],
+                    help="which SDXL conditioning blocks to push (paper: all five)")
     a = ap.parse_args()
     if a.map == "own" and a.mode == "thought":
         ap.error("--map own has no vector for a wordless state; use --mode words")
     alpha = a.alpha if a.alpha is not None else (2.0 if a.map == "own" else 1.5)
+    use_blocks = {"all": BLOCKS, "word": ["enc1_word", "enc2_word"],
+                  "word+pooled": ["enc1_word", "enc2_word", "pooled"]}[a.blocks]
 
     js = np.load(os.path.join(a.run, "jspace.npz"))
     words = [str(w) for w in js["words"]]
@@ -244,7 +248,7 @@ def main():
     if device == "cpu":
         print("[warn] no CUDA - SDXL on CPU will take a very long time")
     out = a.out or os.path.join(a.run, "dreams",
-                                f"{path[0]}_{a.mode}_{a.map}_{a.fatigue}_s{a.seed}_{time.strftime('%H%M%S')}")
+                                f"{path[0]}_{a.mode}_{a.map}_{a.blocks}_{a.fatigue}_s{a.seed}_{time.strftime('%H%M%S')}")
     os.makedirs(os.path.join(out, "frames"), exist_ok=True)
 
     pipe = load_pipe(device, a.offload)
@@ -259,7 +263,8 @@ def main():
     t0 = time.time()
     for i, f in enumerate(frames):
         deltas = block_deltas(f, start, f["dLM"], maps, a.map, Yc)
-        steps = {bl: alpha * float(maps[f"m_{bl}"]) * f["ramp"] for bl in BLOCKS}
+        steps = {bl: alpha * float(maps[f"m_{bl}"]) * f["ramp"] if bl in use_blocks else 0.0
+                 for bl in BLOCKS}
         E, P = steer(E0[0], P0[0], wpos, eot, deltas, steps)
         img = pipe(prompt_embeds=E[None].half(), pooled_prompt_embeds=P[None].half(),
                    latents=latents.clone(), num_inference_steps=a.nsteps,
